@@ -55,54 +55,52 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('notification-modal');
     const closeModal = document.getElementById('close-modal');
 
-    notifIcon.addEventListener('click', () => {
-        modal.classList.remove('hidden');
+notifIcon.addEventListener('click', () => {
+    modal.classList.remove('hidden');
 
-        fetch('/api/notifications/')
-            .then(res => res.json())
-            .then(data => {
-                const list = document.getElementById('notification-list');
-                list.innerHTML = '';
+    // change icon to off
+    markNotificationsAsRead();
 
-                data.forEach(n => {
-                    const li = document.createElement('li');
-                    li.textContent = n.message;
+    fetch('/api/notifications/')
+        .then(res => res.json())
+        .then(data => {
+            const list = document.getElementById('notification-list');
+            list.innerHTML = '';
 
-                    // accept button
-                    if (n.message.includes("sent you a friend request") && n.request_id) {
-                        const acceptBtn = document.createElement("button");
-                        acceptBtn.textContent = "Accept";
-                        acceptBtn.style.marginLeft = "10px";
-                        acceptBtn.style.padding = "5px 10px";
-                        acceptBtn.style.backgroundColor = "#135715ff";
-                        acceptBtn.style.color = "white";
-                        acceptBtn.style.border = "none";
-                        acceptBtn.style.borderRadius = "5px";
-                        acceptBtn.style.cursor = "pointer";
+            data.forEach(n => {
+                const li = document.createElement('li');
+                li.textContent = n.message;
 
-                        acceptBtn.addEventListener("click", () => {
-                            fetch('/api/friends/accept/', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRFToken': getCSRFToken()
-                                },
-                                body: JSON.stringify({ request_id: n.request_id })
+                // Friend request logic 
+                if (n.message.includes("sent you a friend request") && n.request_id) {
+                    const acceptBtn = document.createElement("button");
+                    acceptBtn.textContent = "Accept";
+                   
+                    acceptBtn.addEventListener("click", () => {
+                        fetch('/api/friends/accept/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCSRFToken()
+                            },
+                            body: JSON.stringify({ request_id: n.request_id })
+                        })
+                            .then(res => res.json())
+                            .then(data => {
+                                alert(data.message || data.error);
+                                li.textContent = `${n.message} Accepted`;
+                                loadFriendsList();
                             })
-                                .then(res => res.json())
-                                .then(data => {
-                                    alert(data.message || data.error);
-                                    li.textContent = `${n.message} Accepted`;
-                                })
-                                .catch(err => console.error("Error accepting friend request:", err));
-                        });
+                            .catch(err => console.error("Error accepting friend request:", err));
+                    });
+                    li.appendChild(acceptBtn);
+                }
 
-                        li.appendChild(acceptBtn);
-                    }
-                    list.appendChild(li);
-                });
+                list.appendChild(li);
             });
-    });
+        });
+});
+
 
     closeModal.addEventListener('click', () => {
         modal.classList.add('hidden');
@@ -114,6 +112,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+//Read and unread notifications
+const checkUnreadNotifications = async () => {
+    try {
+        const response = await fetch('/api/notifications/');
+        const notifications = await response.json();
+        
+        const notifIcon = document.getElementById('notification-icon');
+        const hasUnread = notifications.some(n => !n.is_read);
+        
+        if (hasUnread) {
+            notifIcon.src = notifIcon.src.replace('notification-off.png', 'notification-on.png');
+        } else {
+            notifIcon.src = notifIcon.src.replace('notification-on.png', 'notification-off.png');
+        }
+    } catch (error) {
+        console.error('Error checking notifications:', error);
+    }
+};
+
+const markNotificationsAsRead = async () => {
+    try {
+        await fetch('/api/notifications/mark-read/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        });
+
+        // Turn the bell off
+        const notifIcon = document.getElementById('notification-icon');
+        notifIcon.src = notifIcon.src.replace('notification-on.png', 'notification-off.png');
+    } catch (error) {
+        console.error('Error marking notifications as read:', error);
+    }
+};
+
+
+
 
 
 
@@ -137,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const query = this.value.trim();
 
         const resultElement = document.getElementById('searchResults');
-        const circlesResult = document.getElementById('circlesResult-list');  // Moved this line here
+        const circlesResult = document.getElementById('circlesResult-list'); 
 
         if (query.length === 0) {
             resultElement.textContent = '';
@@ -275,28 +313,24 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
+
+
+
+});
+
     // display friends on page load
-    fetch('/api/friends/list/')
-        .then(res => res.json())
-        .then(data => {
+    const loadFriendsList = async () => {
+        try {
+            const res = await fetch('/api/friends/list/');
+            const data = await res.json();
             const friendsList = document.getElementById('friends-list');
             friendsList.innerHTML = ''; // clear placeholder
 
             data.forEach(friend => {
                 const friendBox = document.createElement('div');
                 friendBox.id = 'friend-element-info';
-
-                /* pfp maybe later?
-                const pfImg = document.createElement('img');
-                pfImg.src = "/static/pf.png";  
-                pfImg.alt = "profile icon";
-                pfImg.style.width = "40px";
-                pfImg.style.margin = "-20px";
-                */
                 const name = document.createElement('h3');
                 name.textContent = `${friend.first_name} ${friend.last_name || ''}` || friend.username;
-
-                //friendBox.appendChild(pfImg);
                 friendBox.appendChild(name);
 
                 const wrapper = document.createElement('div');
@@ -306,13 +340,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 friendsList.appendChild(wrapper);
             });
-        })
-        .catch(err => console.error("Error loading friends:", err));
+        } catch (err) {
+            console.error("Error loading friends:", err);
+        }
+    };
 
 
 
 
-});
+
+
+
 
 document.querySelector('#create-circle-button').addEventListener('click', async function (e) {
     const name = document.querySelector('#circle-name').value;
@@ -343,3 +381,11 @@ document.querySelector('#create-circle-button').addEventListener('click', async 
     const formDiv = document.querySelector('#createWellnestCircle');
     formDiv.style.display = 'none';
 })
+
+document.addEventListener('DOMContentLoaded', async () => {
+    // Check for unread notifications
+    checkUnreadNotifications();
+    loadFriendsList();
+    // Check for new notifications every 30 seconds
+    setInterval(checkUnreadNotifications, 30000);
+});

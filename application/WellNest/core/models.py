@@ -77,6 +77,7 @@ class RecurringHabit(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
     description = models.CharField(max_length=20)
     color = models.CharField(max_length=10, choices=COLOR_CHOICES, default='Green')
+    streak = models.PositiveIntegerField(default=0)
 
 
     def __str__(self):

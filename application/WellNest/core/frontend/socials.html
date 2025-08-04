@@ -95,7 +95,7 @@
         }
     </style>
 
-    <div class="wellNestCircles-text">
+    <div class="wellNestCircles-text" style="width: 80%; justify-self: center;">
 
         <h2>Your WellNest Circles</h2>
         <button class="main-button" id="addCircle">add circle <img src="{% static 'plus.png' %}" style="height: 10px;"
@@ -103,20 +103,18 @@
 
 
     </div>
+    
+    <div id="circle-list-container" style="display: flex; flex-direction: row; width: 80%; justify-self: center;">
+        <div id="circle-container" style="display: flex; flex-direction: row; justify-self: left;">
 
-    <div style="display: flex; flex-direction: row;">
+            <div id="wellNestCircles-container" style="flex-grow: 1;"></div>
 
-
-
-
-        <div id="wellNestCircles-container" style="flex-grow: 1;"></div>
-
-
-        <div id="circle-info" style="flex-grow: 2; "></div>
+        </div>
 
     </div>
 
-    <div class="wellNestCircles-text" style="height: 100px;">
+
+    <div class="wellNestCircles-text" style="height: 100px; width: 80%; justify-self: center;">
 
         <h2>Your Friends</h2>
         <button class="main-button">add friends <img src="{% static 'plus.png' %}" style="height: 10px;"
@@ -124,10 +122,12 @@
 
 
     </div>
+    <div style="display: flex; justify-self: center; width: 80%;">
+        <div id="friends-list-container" style="justify-self: left; display: block; visibility: visible;">
 
-    <div id="friends-list">
+            <div id="friends-list" >
 
-        <div id="friend-element" style="display: flex;">
+            <div id="friend-element" style="display: flex;">
 
             <div id="friend-element-info">
 
@@ -135,9 +135,16 @@
                 <h3>name</h3>
             </div>
 
+            </div>
+
+            </div>
+
+
         </div>
 
+
     </div>
+
 
     <div id="createWellnestCircle">
         <form id="createWellnestCircleForm">

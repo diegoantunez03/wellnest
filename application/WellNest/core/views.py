@@ -38,6 +38,10 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.utils import timezone
 from .models import Wellnest_Circle
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth import logout
+
+
 
 class UserCreateView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -86,7 +90,7 @@ class UserSearchView(generics.ListAPIView):
         return User.objects.none()
 
 #simple calendar view python rather than google calendar
-@login_required(login_url='/signin/')
+
 def calendar_view(request):
     today = date.today()
 
@@ -239,6 +243,7 @@ def log_completed_habit(request):
         serializer = HabitLogSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(user=request.user)  # attach user
+            update_habit_streaks(request.user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     # If GET
@@ -606,3 +611,134 @@ def delete_user_account(request):
     user.delete()
 
     return Response(status=204)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_recurring_habits_for_date(request):
+    user = request.user
+    date_str = request.GET.get("date")
+    try:
+        target_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except:
+        return Response({"error": "Invalid date"}, status=400)
+
+    weekday_name = target_date.strftime("%A")
+
+    habits = RecurringHabit.objects.filter(user=user)
+    today_habits = []
+    for habit in habits:
+        weekdays = habit.weekdays or []
+        if isinstance(weekdays, str):
+            try:
+                weekdays = json.loads(weekdays)
+            except:
+                weekdays = []
+        if weekday_name in weekdays:
+            today_habits.append(habit)
+
+    start = datetime.combine(target_date, time.min).astimezone()
+    end = datetime.combine(target_date, time.max).astimezone()
+
+    logged_names = set(HabitLog.objects.filter(
+        user=user,
+        timestamp__range=(start, end)
+    ).values_list('name', flat=True))
+
+    todo = []
+    done = []
+    for habit in today_habits:
+        habit_data = {
+            "name": habit.name,
+            "habit_type": habit.habit_type,
+            "description": habit.description,
+            "color": habit.color,
+            "value": habit.value,
+            "weekdays": habit.weekdays,
+        }
+        if habit.name in logged_names:
+            done.append(habit_data)
+        else:
+            todo.append(habit_data)
+
+    return Response({"todo": todo, "done": done})
+
+#logout
+@csrf_exempt
+def logout_view(request):
+    if request.method == 'POST':
+        logout(request)
+        return JsonResponse({"message": "Logged out successfully"})
+    return JsonResponse({"error": "Invalid request"}, status=400)
+
+
+#Read and unread notifications
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def mark_notifications_read(request):
+    """Mark all notifications for the current user as read"""
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+    return Response({'message': 'Notifications marked as read'}, status=200)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_notifications(request):
+    notifications = Notification.objects.filter(user=request.user).order_by('-timestamp')
+    serializer = NotificationSerializer(notifications, many=True)
+    return Response(serializer.data)
+    
+#streak logic
+def update_habit_streaks(user):
+    today = timezone.localdate()
+    habits = RecurringHabit.objects.filter(user=user)
+
+    for habit in habits:
+        weekdays = habit.weekdays if isinstance(habit.weekdays, list) else json.loads(habit.weekdays)
+        weekdays = set(weekdays)
+
+        streak = 0
+        current_date = today + timedelta(days=1)  # INCLUDE today
+
+        for _ in range(30):
+            current_date -= timedelta(days=1)
+            if current_date.strftime("%A") not in weekdays:
+                continue
+
+            start = timezone.make_aware(datetime.combine(current_date, datetime.min.time()))
+            end = timezone.make_aware(datetime.combine(current_date, datetime.max.time()))
+
+            logged = HabitLog.objects.filter(
+                user=user,
+                name=habit.name,
+                habit_type=habit.habit_type,
+                timestamp__range=(start, end)
+            ).exists()
+
+            if logged:
+                streak += 1
+            else:
+                break
+
+        habit.streak = streak
+        habit.save()
+
+#get streak
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_highest_streak(request):
+    user = request.user
+    top_habit = (
+        RecurringHabit.objects
+        .filter(user=user)
+        .order_by('-streak')
+        .first()
+    )
+
+    if not top_habit or top_habit.streak == 0:
+        return Response({"streak": 0, "name": "No streak yet"})
+
+    return Response({
+        "streak": top_habit.streak,
+        "name": top_habit.name
+    })
