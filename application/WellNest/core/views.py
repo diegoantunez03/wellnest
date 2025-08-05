@@ -40,6 +40,9 @@ from django.utils import timezone
 from .models import Wellnest_Circle
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import logout
+from django.views.decorators.http import require_http_methods
+from .models import CircleHabitTemplate
+
 
 
 
@@ -503,11 +506,41 @@ def create_wellnest_circle(request):
 @csrf_exempt
 def join_wellnest_circle(request, circle_id):
     if request.method == 'POST':
-        circle = get_object_or_404(Wellnest_Circle, id=circle_id)
-        circle.add_member(request.user)
-        
+        user = request.user
+        try:
+            circle = Wellnest_Circle.objects.get(id=circle_id)
+        except Wellnest_Circle.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'Circle not found'})
+
+        # Add member
+        circle.members.add(user)
+
+        # Copy habit if template exists and user doesn't already have it
+        if hasattr(circle, 'habit_template'):
+            template = circle.habit_template
+
+            already_exists = RecurringHabit.objects.filter(
+                user=user,
+                name=template.name,
+                habit_type=template.habit_type,
+                circle_origin=circle
+            ).exists()
+
+            if not already_exists:
+                RecurringHabit.objects.create(
+                    user=user,
+                    name=template.name,
+                    habit_type=template.habit_type,
+                    description=template.description,
+                    color=template.color,
+                    value=template.value,
+                    weekdays=template.weekdays,
+                    circle_origin=circle
+                )
+
         return JsonResponse({
             'success': True,
+            'message': 'Joined circle and habit assigned (if applicable)',
         })
 
 @login_required
@@ -742,3 +775,56 @@ def get_highest_streak(request):
         "streak": top_habit.streak,
         "name": top_habit.name
     })
+
+# linking habit to circle
+@csrf_exempt
+@require_http_methods(["POST"])
+def add_circle_habit_template(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'User not logged in'})
+
+    data = json.loads(request.body)
+
+    circle_id = data.get('circle_id')
+    name = data.get('name')
+    habit_type = data.get('habit_type')
+    weekdays = data.get('weekdays', [])
+    color = data.get('color', 'Green') 
+    description = data.get('description', '')
+    value = data.get('value') 
+
+    try:
+        circle = Wellnest_Circle.objects.get(id=circle_id)
+    except Wellnest_Circle.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Circle not found'})
+
+    # Enforce 1:1 template per circle (optional based on design)
+    if hasattr(circle, 'habit_template'):
+        return JsonResponse({'success': False, 'error': 'Habit already exists for this circle'})
+
+    # Create shared template
+    habit_template = CircleHabitTemplate.objects.create(
+        circle=circle,
+        name=name,
+        habit_type=habit_type,
+        weekdays=weekdays,
+        description=description,
+        color=color,
+        value=value
+    )
+
+    # Create personal recurring habits for all circle members
+    for member in circle.members.all():
+        RecurringHabit.objects.create(
+            user=member,
+            name=name,
+            habit_type=habit_type,
+            weekdays=weekdays,
+            description=description,
+            color=color,
+            value=value,
+            circle_origin=circle  
+        )
+
+    return JsonResponse({'success': True, 'habit_id': habit_template.id})
+

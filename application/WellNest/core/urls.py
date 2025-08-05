@@ -89,6 +89,8 @@ urlpatterns = [
     #streak
     path('api/habit/streak/highest/', views.get_highest_streak, name='get_highest_streak'),
 
+    #linking habit and circle
+    path('api/circle/habit-template/add/', views.add_circle_habit_template, name='add_circle_habit_template'),
 
 
 ]

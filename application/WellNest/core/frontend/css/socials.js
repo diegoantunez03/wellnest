@@ -307,6 +307,45 @@ document.addEventListener('DOMContentLoaded', function () {
                 circleCard.appendChild(description);
                 circleCard.appendChild(members);
 
+                if (!c.is_member) {
+                    const joinBtn = document.createElement('button');
+                    joinBtn.textContent = "Join";
+                    joinBtn.style.marginTop = '10px';
+                    joinBtn.style.padding = '5px 10px';
+                    joinBtn.style.border = 'none';
+                    joinBtn.style.borderRadius = '5px';
+                    joinBtn.style.backgroundColor = '#4CAF50';
+                    joinBtn.style.color = 'white';
+                    joinBtn.style.cursor = 'pointer';
+
+                    joinBtn.addEventListener('click', async () => {
+                        try {
+                            const res = await fetch(`/api/circle/join/${c.id}/`, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRFToken': getCSRFToken()
+                                }
+                            });
+
+                            const result = await res.json();
+                            if (result.success) {
+                                alert(`Joined "${c.name}" successfully!`);
+                                joinBtn.disabled = true;
+                                joinBtn.textContent = "Joined";
+                            } else {
+                                alert(result.error || "Failed to join circle");
+                            }
+
+                        
+                            loadUserCircles();
+                        } catch (error) {
+                            console.error("Error joining circle:", error);
+                        }
+                    });
+
+                    circleCard.appendChild(joinBtn);
+                }
+
                 circlesResult.appendChild(circleCard);
             });
         }
@@ -350,37 +389,70 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-
+// add circles and link with habit
 
 document.querySelector('#create-circle-button').addEventListener('click', async function (e) {
     const name = document.querySelector('#circle-name').value;
     const description = document.querySelector('#circle-description').value;
-    console.log(name)
-    console.log(description)
 
-    const myHeaders = new Headers();
-    myHeaders.append("Content-Type", "application/json");
+    const raw = JSON.stringify({ name, description });
 
-    const raw = JSON.stringify({
-        "name": name,
-        "description": description
+    const res = await fetch("/api/circle/create/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: raw,
     });
 
-    const requestOptions = {
+    const data = await res.json();
+    if (!data.success) return;
+
+    document.querySelector('#createWellnestCircle').style.display = 'none';
+
+    // Show habit modal
+    const modal = document.getElementById('habitTemplateModal');
+    modal.style.display = 'block';
+
+    // Store circle ID
+    modal.dataset.circleId = data.circle_id;
+});
+
+document.querySelector('#createHabitTemplateForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const modal = document.getElementById('habitTemplateModal');
+    const circleId = modal.dataset.circleId;
+
+    const name = document.querySelector('#habit-name').value;
+    const habit_type = document.querySelector('#habit-type').value;
+    const color = document.querySelector('#habit-color').value;
+    const weekdays = Array.from(document.querySelectorAll('input[name="weekdays"]:checked'))
+    .map(cb => cb.value);
+
+    const body = JSON.stringify({
+        circle_id: circleId,
+        name,
+        habit_type,
+        color,
+        weekdays
+    });
+
+    await fetch("/api/circle/habit-template/add/", {
         method: "POST",
-        headers: myHeaders,
-        body: raw,
-        redirect: "follow"
-    };
+        headers: { "Content-Type": "application/json" },
+        body
+    });
 
-    const res = await fetch("/api/circle/create/", requestOptions);
-    if (res.success == false) return;
-
+    // Close modal and refresh
+    modal.style.display = 'none';
     loadUserCircles();
+});
+document.getElementById('close-habit-modal').addEventListener('click', () => {
+    document.getElementById('habitTemplateModal').style.display = 'none';
+});
 
-    const formDiv = document.querySelector('#createWellnestCircle');
-    formDiv.style.display = 'none';
-})
+
+
+
 
 document.addEventListener('DOMContentLoaded', async () => {
     // Check for unread notifications

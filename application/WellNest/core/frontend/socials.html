@@ -105,7 +105,7 @@
     </div>
     
     <div id="circle-list-container" style="display: flex; flex-direction: row; width: 80%; justify-self: center;">
-        <div id="circle-container" style="display: flex; flex-direction: row; justify-self: left;">
+        <div id="circle-container" style="display: flex; flex-direction: row; justify-self: left; padding: 5px;">
 
             <div id="wellNestCircles-container" style="flex-grow: 1;"></div>
 
@@ -221,6 +221,108 @@
             gap: 5px;
         }
     </style>
+
+
+    <div id="habitTemplateModal" class="modal hidden">
+    <div class="modal-content">
+        <span class="close" id="close-habit-modal">&times;</span>
+        <h2>Create a Habit Template for Your Circle</h2>
+        <form id="createHabitTemplateForm">
+            <div class="form-field">
+                <label for="habit-name">Habit Name:</label>
+                <input type="text" id="habit-name" required>
+            </div>
+            <div class="form-field">
+                <label for="habit-type">Type:</label>
+                <select id="habit-type">
+                    <option value="water">Water</option>
+                    <option value="food">Food</option>
+                    <option value="sleep">Sleep</option>
+                    <option value="workout">Workout</option>
+                    <option value="custom">Custom</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="habit-color">Color:</label>
+                <select id="habit-color">
+                    <option value="Green">Green</option>
+                    <option value="Purple">Purple</option>
+                    <option value="Gold">Gold</option>
+                    <option value="Red">Red</option>
+                    <option value="Blue">Blue</option>
+                </select>
+            </div>
+            <div class="form-field">
+            <label>Choose Weekdays:</label>
+            <div id="habit-weekdays">
+                <label><input type="checkbox" name="weekdays" value="Monday"> Monday</label><br>
+                <label><input type="checkbox" name="weekdays" value="Tuesday"> Tuesday</label><br>
+                <label><input type="checkbox" name="weekdays" value="Wednesday"> Wednesday</label><br>
+                <label><input type="checkbox" name="weekdays" value="Thursday"> Thursday</label><br>
+                <label><input type="checkbox" name="weekdays" value="Friday"> Friday</label><br>
+                <label><input type="checkbox" name="weekdays" value="Saturday"> Saturday</label><br>
+                <label><input type="checkbox" name="weekdays" value="Sunday"> Sunday</label>
+            </div>
+            </div>
+            <div class="form-buttons">
+                <button type="submit" class="purple-button">Create Habit</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    padding-top: 100px;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: auto;
+    padding: 30px;
+    border: 1px solid #888;
+    width: 400px;
+    border-radius: 15px;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     <div id="notification-modal" class="modal hidden">
         <div class="modal-content">
