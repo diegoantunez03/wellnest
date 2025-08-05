@@ -16,7 +16,7 @@
 </head>
 
 <body>
-    <div id="logo">
+    <div id="logo" style="display: flex; justify-content: center; height: 100px; width: 50%; justify-self: center; margin: auto;">
         <img src="{% static 'WellNest.png' %}" alt="">
     </div>
     <div id="home">
@@ -30,6 +30,110 @@
     </div>
 </body>
 
+<script>
+    let surveyStep = 0;
+
+    const homeDiv = document.querySelector('#home');
+    const mainText = document.querySelector('.mainText');
+    const subText = document.querySelector('.subText');
+    const buttonsDiv = document.querySelector('#buttons');
+
+    const surveyData = [
+        {
+            title: "Let's get to know you!",
+            subtitle: "How did you hear about us?",
+            options: [
+                { id: "school", label: "School" },
+                { id: "friends", label: "Friends" },
+                { id: "socialMedia", label: "Social Media" },
+                { id: "other", label: "Other" }
+            ]
+        },
+        {
+            title: "Let's get to know you!",
+            subtitle: "What are you hoping to achieve?",
+            options: [
+                { id: "creatingHabits", label: "Creating new habits" },
+                { id: "trackingHabits", label: "Tracking my habits" },
+                { id: "personalGoals", label: "Achieve personal goals" },
+                { id: "betterHealth", label: "Better personal health" },
+                { id: "otherGoals", label: "Other" }
+            ]
+        },
+        {
+            title: "Let's get to know you!",
+            subtitle: "How often do you record your habits per week?",
+            options: [
+                { id: "onceWeek", label: "Once a week" },
+                { id: "twiceThreeWeek", label: "Twice or three times a week" },
+                { id: "fourSixWeek", label: "Four to six times a week" },
+                { id: "never", label: "Never" }
+            ]
+        }
+    ];
+
+    function renderSurveyStep() {
+        const step = surveyData[surveyStep];
+
+        mainText.innerHTML = step.title;
+        subText.innerHTML = step.subtitle;
+
+        let surveyOptions = document.querySelector('#surveyOptions');
+        if (!surveyOptions) {
+            surveyOptions = document.createElement('div');
+            surveyOptions.id = 'surveyOptions';
+            homeDiv.insertBefore(surveyOptions, buttonsDiv);
+        }
+
+        surveyOptions.innerHTML = step.options.map(opt => `
+            <div class="survey-option">
+                <input type="checkbox" id="${opt.id}" name="step${surveyStep}" value="${opt.id}">
+                <label for="${opt.id}">${opt.label}</label>
+            </div>
+        `).join('');
+
+        buttonsDiv.innerHTML = `
+            ${surveyStep > 0 ? `<button id="backButton">Back</button>` : ''}
+            ${surveyStep < surveyData.length - 1 
+                ? `<button id="nextButton">Next</button>` 
+                : `<button id="finishButton">Finish</button>`}
+        `;
+
+        if (surveyStep > 0) {
+            document.querySelector('#backButton').addEventListener('click', () => {
+                surveyStep--;
+                renderSurveyStep();
+            });
+        }
+
+        if (surveyStep < surveyData.length - 1) {
+            document.querySelector('#nextButton').addEventListener('click', () => {
+                surveyStep++;
+                renderSurveyStep();
+            });
+        } else {
+            document.querySelector('#finishButton').addEventListener('click', () => {
+                
+                localStorage.setItem('comingFromSurvey', 'true');
+                window.location.href = '/calendar';
+                
+            });
+        }
+    }
+
+
+    document.querySelector('#getStartedButton').addEventListener('click', () => {
+        surveyStep = 0;
+        renderSurveyStep();
+    });
+
+    document.querySelector('#haveAccountButton').addEventListener('click', () => {
+        window.location.href = '/signin';
+    });
+</script>
+
+
+<!--
 <script>
     document.querySelector('#getStartedButton').addEventListener('click', () => {
         document.querySelector('.mainText').innerHTML = `Let's get to know you!`;
@@ -128,7 +232,7 @@
                     <button id="finishButton">Finish</button>`;
 
                 document.querySelector('#finishButton').addEventListener('click', () => {
-                    window.location.href = '/signup';
+                    window.location.href = '/calendar';
                 })
             });
         });
@@ -138,5 +242,5 @@
         window.location.href = '/signin';
     })
 </script>
-
+-->
 </html>
