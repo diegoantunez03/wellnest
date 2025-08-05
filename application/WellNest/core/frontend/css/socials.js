@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
         // CIRCLE MOCK SEARCH
-        const res = await fetch('http://127.0.0.1:8000/api/circles/search/?name=' + query);
+        const res = await fetch('/api/circles/search/?name=' + encodeURIComponent(query));
         const data = await res.json();
         console.log(data)
 
