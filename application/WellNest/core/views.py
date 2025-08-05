@@ -879,3 +879,13 @@ def get_circle_details(request, id):
         'top_members': list(top_members),
         'user_placement': placement
     })
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_completed_habits(request):
+    completed_habits = HabitLog.objects.filter(user=request.user).order_by('-timestamp')
+    serializer = HabitLogSerializer(completed_habits, many=True)
+    return Response({
+        'success': True,
+        'habits': serializer.data
+    })

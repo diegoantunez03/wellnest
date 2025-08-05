@@ -72,7 +72,7 @@ async function loadCreatedHabits() {
         // todo and done 
         if (isInToDo) {
             wrapper.remove();
-            doneContainer.append(wrapper);
+            // doneContainer.append(wrapper);
             check.src = window.STATIC_URLS.checkDone;
 
             // POST a new log
@@ -89,6 +89,7 @@ async function loadCreatedHabits() {
             })
             });
             await refreshStreak();
+            loadCompletedHabits();
 
         } else {
     
@@ -501,6 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initDayToggles?.();
   initValuePlaceholder?.();
   loadCreatedHabits?.();
+  loadCompletedHabits();
 
   const savedHabit = localStorage.getItem('recommendedHabit');
   const justSignedUp = localStorage.getItem('signupCompleted') === 'true';
@@ -564,3 +566,31 @@ const refreshStreak = async () => {
     console.error("Failed to fetch streak data:", err);
   }
 };
+
+async function getCompletedHabits() {
+    const requestOptions = {
+        method: "GET",
+        redirect: "follow"
+    };
+    const res = await fetch('/api/habits/completed/', requestOptions);
+    const data = await res.json();
+    return data.habits;
+}
+
+async function loadCompletedHabits() {
+    const completedHabits = await getCompletedHabits();
+    const completedHabitsDiv = document.querySelector('#done-container');
+
+    console.log(completedHabits)
+    
+    completedHabitsDiv.innerHTML = '';
+    completedHabitsDiv.innerHTML = completedHabits.map(habit => {
+      return `<div class="habit" style="background-color: rgb(41, 85, 41);">
+    <img src="/static/check.png" class="check-empty">
+    <div class="habit-text-wrapper">
+        <div class="habit-name">${habit.name}</div>
+        <div class="habit-days"></div>
+    </div>
+</div>`
+    }).join('');
+}

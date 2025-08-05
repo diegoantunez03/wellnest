@@ -95,5 +95,6 @@ urlpatterns = [
     #details of circles
     path('api/circle/details/<int:id>/', views.get_circle_details, name='get_circle_details'),
 
-
+    # Get completed habits
+    path('api/habits/completed/', views.get_completed_habits, name='get_completed_habits'),
 ]
