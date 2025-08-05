@@ -160,7 +160,7 @@ def get_today_recurring_habits(request):
     logged_names = set( HabitLog.objects.filter(
         user=user,
         timestamp__range=(start, end)
-    ).values_list('name', flat=True)
+    ).values_list('name', 'habit_type')
     )
 
     #accounting for done and to do habits 
@@ -278,10 +278,11 @@ def delete_habit_log(request):
             timestamp__gte=start,
             timestamp__lt=end
         )
-
+        
         print(f"[DEBUG] Found {logs.count()} logs to delete for {name} on {date_str}")
 
         deleted_count, _ = logs.delete()
+        update_habit_streaks(user)
         return Response({"deleted": deleted_count})
     except Exception as e:
         return Response({"error": str(e)}, status=400)
@@ -676,7 +677,7 @@ def get_recurring_habits_for_date(request):
     logged_names = set(HabitLog.objects.filter(
         user=user,
         timestamp__range=(start, end)
-    ).values_list('name', flat=True))
+    ).values_list('name', 'habit_type'))
 
     todo = []
     done = []

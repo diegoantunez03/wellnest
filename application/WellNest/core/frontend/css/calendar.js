@@ -88,12 +88,15 @@ async function loadCreatedHabits() {
                 value:       habitObj.value        || null
             })
             });
+            await refreshStreak();
 
         } else {
     
             wrapper.remove();
             habitContainer.append(wrapper);
             check.src = window.STATIC_URLS.checkEmpty;
+            const today = new Date();
+            const localDateStr = today.toLocaleDateString('en-CA');
 
             // DELETE the existing log
             await fetch('/api/habit/log/delete/', {
@@ -103,9 +106,10 @@ async function loadCreatedHabits() {
             body:        JSON.stringify({
                 name:       habitObj.name,
                 habit_type: habitObj.habit_type,
-                date:       new Date().toISOString().split('T')[0]
+                date: localDateStr
             })
             });
+            await refreshStreak();
         }
         });
 
@@ -536,3 +540,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+
+const refreshStreak = async () => {
+  try {
+    const response = await fetch('/api/habit/streak/highest/');
+    const data = await response.json();
+
+    if (data && typeof data.streak === 'number') {
+      const valueElem = document.getElementById('streak-value');
+      const parts = valueElem.innerHTML.split(" ");
+      if (parts.length > 0) {
+        parts[0] = data.streak;  
+        valueElem.innerHTML = parts.join(" ");
+      } else {
+        valueElem.innerHTML = `${data.streak} <img src="${window.STATIC_URLS.streakHot}" alt="" style="height: 40px;">`;
+      }
+    }
+
+    if (data && data.name) {
+      document.getElementById('streak-label').innerText = data.name;
+    }
+  } catch (err) {
+    console.error("Failed to fetch streak data:", err);
+  }
+};
