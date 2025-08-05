@@ -446,7 +446,7 @@ document.getElementById('close-habit-modal').addEventListener('click', () => {
 
                 if (data.success) {
                     document.getElementById('circle-title').textContent = data.name;
-                    document.getElementById('circle-description').textContent = data.description;
+                    document.getElementById('circle-description-info').textContent = data.description;
                     document.getElementById('circle-habit').textContent = data.habit_name;
                     document.getElementById('circle-members-count').textContent = data.member_count;
 
@@ -487,6 +487,15 @@ document.getElementById('close-habit-modal').addEventListener('click', () => {
     });
 
 
+document.querySelector('#add-friends-button').addEventListener("click", () => {
+    const searchBox = document.getElementById("search-box");
+
+
+    searchBox.classList.toggle("active");
+    if (searchBox.classList.contains("active")) {
+        searchBox.focus();
+    }
+});
 
 
 
@@ -498,3 +507,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Check for new notifications every 30 seconds
     setInterval(checkUnreadNotifications, 30000);
 });
+

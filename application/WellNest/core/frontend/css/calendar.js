@@ -52,14 +52,16 @@ async function loadCreatedHabits() {
     });
     const { todo, done } = await resp.json();
 
-    function renderList(list, container, doneFlag) {
+ function renderList(list, container, doneFlag) {
       list.forEach(habitObj => {
         const wrapper = document.createElement('div');
         wrapper.className = 'habit-wrapper';
 
+
         const habit = document.createElement('div');
         habit.className = 'habit';
         habit.style.backgroundColor = COLOR_MAP[habitObj.color] || '#ccc';
+
 
         // Check icon
         const check = document.createElement('img');
@@ -68,12 +70,13 @@ async function loadCreatedHabits() {
         check.addEventListener('click', async (event) => {
           event.stopPropagation();
         const isInToDo = wrapper.parentElement === habitContainer;
-  
-        // todo and done 
+ 
+        // todo and done
         if (isInToDo) {
             wrapper.remove();
             doneContainer.append(wrapper);
             check.src = window.STATIC_URLS.checkDone;
+
 
             // POST a new log
             await fetch('/api/habit/log/', {
@@ -90,13 +93,15 @@ async function loadCreatedHabits() {
             });
             await refreshStreak();
 
+
         } else {
-    
+   
             wrapper.remove();
             habitContainer.append(wrapper);
             check.src = window.STATIC_URLS.checkEmpty;
             const today = new Date();
             const localDateStr = today.toLocaleDateString('en-CA');
+
 
             // DELETE the existing log
             await fetch('/api/habit/log/delete/', {
@@ -112,6 +117,7 @@ async function loadCreatedHabits() {
             await refreshStreak();
         }
         });
+
 
       // Habit name and days in cards
       const textWrapper = document.createElement('div');
