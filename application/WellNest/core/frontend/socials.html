@@ -272,7 +272,7 @@
 </div>
 
 <style>
-    .modal {
+    #habitTemplateModal .modal {
     display: none;
     position: fixed;
     z-index: 1000;
@@ -309,21 +309,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     <div id="notification-modal" class="modal hidden">
         <div class="modal-content">
             <span id="close-modal" class="close">&times;</span>
@@ -335,10 +320,157 @@
     </div>
 
 
+<!--Circle info model/ leaderboard-->
+<div id="circle-info-modal" class="modal hidden">
+  <div class="modal-content">
+    <button class="close-btn" id="close-circle-info" aria-label="Close Modal">&times;</button>
+    
+    <h2 id="circle-title" class="modal-title">Circle Title</h2>
+    <p id="circle-description" class="modal-description">Circle description goes here...</p>
+
+    <div class="circle-meta">
+      <span class="habit-badge" id="circle-habit">Habit Name</span>
+      <span class="member-count"><strong></strong> <span id="circle-members-count">0</span> members</span>
+    </div>
+
+    <div id="top-members" class="leaderboard">
+      <h4>🏆 Top 5 Members</h4>
+      <ul id="top-members-list" class="leaderboard-list">
+
+      </ul>
+    </div>
+
+    <div class="placement">
+      <p><strong>Your placement:</strong> <span id="your-placement">-</span></p>
+    </div>
+  </div>
+</div>
+
+
+<style>
+    #circle-info-modal .modal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.6);
+}
+
+#circle-info-modal .modal-content {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  position: relative;
+  font-family: 'Inter', sans-serif;
+  animation: fadeIn 0.3s ease-out;
+}
+
+#circle-info-modal .close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  border: none;
+  background: none;
+  font-size: 24px;
+  color: #333;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+#circle-info-modal .close-btn:hover {
+  transform: scale(1.2);
+}
+
+#circle-info-modal .modal-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 10px;
+}
+#circle-info-modal .modal-description {
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+/* Circle Meta Info */
+#circle-info-modal .circle-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+#circle-info-modal .habit-badge {
+  background: #7B61FF;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#circle-info-modal .member-count {
+  font-size: 14px;
+  color: #333;
+}
+
+/* Leaderboard */
+#circle-info-modal .leaderboard h4 {
+  margin-bottom: 10px;
+  font-size: 18px;
+  color: #222;
+}
+#circle-info-modal .leaderboard-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#circle-info-modal .leaderboard-list li {
+  background: #f7f7f7;
+  margin-bottom: 8px;
+  padding: 10px 15px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: #444;
+}
+#circle-info-modal .leaderboard-list li:nth-child(1) {
+  background: linear-gradient(to right, #ffd700, #fff2a6);
+}
+#circle-info-modal .leaderboard-list li:nth-child(2) {
+  background: linear-gradient(to right, #c0c0c0, #e0e0e0);
+}
+#circle-info-modal .leaderboard-list li:nth-child(3) {
+  background: linear-gradient(to right, #cd7f32, #e7b185);
+}
+
+
+#circle-info-modal .placement {
+  margin-top: 20px;
+  padding-top: 10px;
+  border-top: 1px solid #ddd;
+  font-size: 14px;
+  color: #333;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+</style>
 
 
 
 
+    <script src="{% static 'circleInfo.js' %}"></script>
     <script src="{% static 'sideNav.js' %}"></script>
     <script src="{% static 'header.js' %}"></script>
     <script src="{% static 'socials.js' %}"></script>

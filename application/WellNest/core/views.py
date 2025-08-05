@@ -42,7 +42,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import logout
 from django.views.decorators.http import require_http_methods
 from .models import CircleHabitTemplate
-
+from django.db.models import F
 
 
 
@@ -828,3 +828,49 @@ def add_circle_habit_template(request):
 
     return JsonResponse({'success': True, 'habit_id': habit_template.id})
 
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_circle_details(request, id):
+    user = request.user
+    try:
+        circle = Wellnest_Circle.objects.get(id=id)
+    except Wellnest_Circle.DoesNotExist:
+        return Response({'success': False, 'error': 'Circle not found'}, status=404)
+
+    # Habit Template
+    habit_name = None
+    if hasattr(circle, 'habit_template'):
+        habit_name = circle.habit_template.name
+
+    all_habits = RecurringHabit.objects.filter(circle_origin=circle)
+
+    # Top 5 members by streak
+    top_members = (
+        all_habits
+        .order_by('-streak')[:5]
+        .values('user__username', 'streak')
+    )
+
+    # Get user placement
+    all_ranked = (
+        all_habits
+        .order_by('-streak')
+        .values_list('user__id', flat=True)
+    )
+
+    try:
+        placement = list(all_ranked).index(user.id) + 1
+    except ValueError:
+        placement = "Not ranked"
+
+    return Response({
+        'success': True,
+        'name': circle.name,
+        'description': circle.description,
+        'habit_name': habit_name,
+        'member_count': circle.members.count(),
+        'top_members': list(top_members),
+        'user_placement': placement
+    })

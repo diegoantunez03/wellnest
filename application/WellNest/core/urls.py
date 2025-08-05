@@ -92,5 +92,8 @@ urlpatterns = [
     #linking habit and circle
     path('api/circle/habit-template/add/', views.add_circle_habit_template, name='add_circle_habit_template'),
 
+    #details of circles
+    path('api/circle/details/<int:id>/', views.get_circle_details, name='get_circle_details'),
+
 
 ]
