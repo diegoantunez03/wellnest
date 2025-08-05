@@ -413,19 +413,31 @@ def progress_by_day(request):
 
 
 
+
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def progress_by_habit(request):
     user = request.user
     today = timezone.localdate()
-    week_start = today - timedelta(days=today.weekday())  # Monday
-    week_end = week_start + timedelta(days=6)  # Sunday
-
+    week_start = today - timedelta(days=today.weekday())
+    
     habits = RecurringHabit.objects.filter(user=user)
-    logs = HabitLog.objects.filter(user=user, timestamp__date__range=(week_start, today))
-
+    logs = HabitLog.objects.filter(
+        user=user, 
+        timestamp__date__gte=week_start,
+        timestamp__date__lte=today
+    )
+    
+    if not logs.exists():
+        logs = HabitLog.objects.filter(
+            user=user,
+            timestamp__gte=timezone.datetime.combine(week_start, timezone.datetime.min.time()),
+            timestamp__lte=timezone.datetime.combine(today, timezone.datetime.max.time())
+        )
+    
     habit_data = []
-
+    
     for habit in habits:
         scheduled_days = habit.weekdays or []
         if isinstance(scheduled_days, str):
@@ -433,29 +445,35 @@ def progress_by_habit(request):
                 scheduled_days = json.loads(scheduled_days)
             except:
                 scheduled_days = []
-
+        
         scheduled_day_names = set(scheduled_days)
-
+        
         #total expected completions this week (Mon–Sun)
-        expected_total = sum(
-            1 for i in range(7)
-            if (week_start + timedelta(days=i)).strftime('%A') in scheduled_day_names
-        )
-
+        expected_total = 0
+        for i in range(7):
+            day_name = (week_start + timedelta(days=i)).strftime('%A')
+            if day_name in scheduled_day_names:
+                expected_total += 1
+        
         # Count completions
-        completed_so_far = logs.filter(name=habit.name, habit_type=habit.habit_type).count()
-
-        percent = int((completed_so_far / expected_total) * 100) if expected_total > 0 else 0
-        percent = min(percent, 100)
-
+        completed_so_far = logs.filter(
+            name__iexact=habit.name, 
+            habit_type__iexact=habit.habit_type
+        ).count()
+        
+        if expected_total > 0:
+            percent = min(int((completed_so_far / expected_total) * 100), 100)
+        else:
+            percent = 0
+        
         offset = 339.292 - (339.292 * percent / 100)
-
+        
         habit_data.append({
             'name': habit.name,
             'value': percent,
             'offset': offset
         })
-
+    
     return Response(habit_data)
 
 #Get and show friends
