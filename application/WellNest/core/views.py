@@ -118,15 +118,19 @@ def login(request):
 def about(request):
     return render(request, 'about.html')
 
+@login_required
 def socials(request):
     return render(request, 'socials.html')
 
+@login_required
 def review(request):
     return render(request, 'review.html')
 
+@login_required
 def progress_view(request):
     return render(request, 'progress.html')
 
+@login_required
 def profile(request):
     return render(request, 'profile.html')
 

@@ -446,7 +446,7 @@ document.getElementById('close-habit-modal').addEventListener('click', () => {
 
                 if (data.success) {
                     document.getElementById('circle-title').textContent = data.name;
-                    document.getElementById('circle-description').textContent = data.description;
+                    document.getElementById('circle-description-info').textContent = data.description;
                     document.getElementById('circle-habit').textContent = data.habit_name;
                     document.getElementById('circle-members-count').textContent = data.member_count;
 
