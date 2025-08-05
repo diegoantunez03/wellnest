@@ -4,6 +4,9 @@ document.addEventListener("DOMContentLoaded", () => {
   
   if (dialog && template) {
     dialog.innerHTML = template.innerHTML;
+    setupFormEventListeners();
+    setupToggleEventListener();
+
   }
 
   //  reset dialog 
