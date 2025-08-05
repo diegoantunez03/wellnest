@@ -498,3 +498,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Check for new notifications every 30 seconds
     setInterval(checkUnreadNotifications, 30000);
 });
+
+document.querySelector('#add-friends-button').addEventListener("click", () => {
+    const searchBox = document.getElementById("search-box");
+
+    searchBox.classList.toggle("active");
+    if (searchBox.classList.contains("active")) {
+        searchBox.focus();
+    }
+});
